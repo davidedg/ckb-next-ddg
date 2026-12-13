@@ -76,3 +76,5 @@ if (WITH_HWSENSOR)
   endif ()
 endif ()
 
+file(MAKE_DIRECTORY "${CMAKE_BINARY_DIR}/bin/")
+file(TOUCH "${CMAKE_BINARY_DIR}/bin/ckb_next_bin_build_dir_here")
