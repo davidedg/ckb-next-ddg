@@ -13,7 +13,7 @@
 %global base_version 0.6.2
 
 Name:           ckb-next-ddg
-Version:        0.6.2.ddg.8
+Version:        0.6.2.ddg.9
 Release:        1%{?dist}
 Summary:        Corsair Keyboard and Mouse RGB Driver -- ddg fork (device-scoped profile/mode CLI, WITH_ENV_VARS)
 
@@ -166,6 +166,10 @@ udevadm control --reload-rules 2>&1 > /dev/null || :
 
 
 %changelog
+* Sun Dec 13 2026 Davide Del Grande <delgrande.davide@gmail.com> - 0.6.2.ddg.9-1
+- Update to the latest upstream ckb-next master
+- GUI: load animations from the executable directory only in build directories
+
 * Sun Oct 18 2026 Davide Del Grande <delgrande.davide@gmail.com> - 0.6.2.ddg.8-1
 - K95 RGB Platinum: composed Keystroke events and all Language key destinations
 - Preserve editable hardware binding models and match iCUE action encoding

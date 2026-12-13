@@ -1,5 +1,16 @@
 # Change Log
 
+## [v0.6.2.ddg.9](https://github.com/davidedg/ckb-next-ddg/tree/v0.6.2.ddg.9) (2026-12-13)
+[Full Changelog](https://github.com/davidedg/ckb-next-ddg/compare/v0.6.2.ddg.8...v0.6.2.ddg.9)
+
+Release of the fork [davidedg/ckb-next-ddg](https://github.com/davidedg/ckb-next-ddg), based on ckb-next v0.6.2, with the latest changes of upstream ckb-next master.
+
+Bug fixes:
+- GUI: animations are loaded from the executable's directory only when the GUI runs from a build directory, recognised by a marker file the build creates there, rather than whenever it is installed outside `/usr` (upstream ckb-next #1356).
+- Packaging: the Arch PKGBUILD declares `qt6-wayland`, which the GUI links against, and the `wayland-protocols` build dependency, so the package builds in a clean environment.
+
+The on-board profile editor of the K95 RGB Platinum is unchanged: it remains experimental and off unless the daemon is started with `--enable-experimental`. Compatibility remains limited to the qualified firmware and the exercised scenes described in the README.
+
 ## [v0.6.2.ddg.8](https://github.com/davidedg/ckb-next-ddg/tree/v0.6.2.ddg.8) (2026-10-18)
 [Full Changelog](https://github.com/davidedg/ckb-next-ddg/compare/v0.6.2.ddg.7...v0.6.2.ddg.8)
 
