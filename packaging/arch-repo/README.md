@@ -13,6 +13,9 @@ It runs every 8 hours and when a release is tagged:
 | older release, or none | build the latest release, `pkgrel` of its PKGBUILD |
 | cannot be checked | the run fails, nothing is published |
 
+The web page, [index.html.in](index.html.in), is published together with a package: after changing only the page, force a
+rebuild or wait for the next one. Its commands must work in both bash and fish, the default shell of CachyOS.
+
 A rebuild changes `pkgrel` only in the published package: no commit, no tag, no GitHub release.
 
 ## One-time setup
