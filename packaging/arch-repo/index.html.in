@@ -107,7 +107,7 @@ sudo systemctl enable --now ckb-next-daemon</pre></div>
       <p class="warn"><strong>Saving writes to the flash memory of the keyboard.</strong> It has been tested only on the K95 RGB
         Platinum with firmware 3.29 and bootloader 3.03; on any other firmware the profiles stay untouched. An interrupted
         save can leave a slot incomplete until you write it again. There is no warranty.</p>
-      <p>This fork supports editing the keyboard's 3 hardware profiles.</p>
+      <p>This fork of ckb-next supports editing the K95 keyboard's 3 hardware profiles.</p>
       <p>This is experimental and off by default, to turn it on:</p>
       <div class="cmd"><pre id="experimental">sudo mkdir -p /etc/systemd/system/ckb-next-daemon.service.d
 printf '%s\n' '[Service]' 'ExecStart=' \
