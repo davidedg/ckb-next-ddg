@@ -799,6 +799,11 @@ int _usbrecv(usbdevice* kb, void* out_msg, size_t msg_len, uchar* in_msg, const 
 /// and closeusb() always returns zero (success).
 ///
 int closeusb(usbdevice* kb){
+    // The dmutex is released below while the threads of the device are joined. When a device is unplugged, a failed
+    // transfer and the udev event can both get here: let the thread that came first finish. Otherwise this one would
+    // wait for the cmutex with the dmutex locked, and the first one would wait for the dmutex with the cmutex locked.
+    if(kb->status == DEV_STATUS_DISCONNECTING)
+        return 0;
     kb->status = DEV_STATUS_DISCONNECTING;
     const int index = INDEX_OF(kb, keyboard);
     ckb_info("Disconnecting %s%d", devpath, index);
