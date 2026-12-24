@@ -13,7 +13,7 @@
 %global base_version 0.6.2
 
 Name:           ckb-next-ddg
-Version:        0.6.2.ddg.9
+Version:        0.6.2.ddg.10
 Release:        1%{?dist}
 Summary:        Corsair Keyboard and Mouse RGB Driver -- ddg fork (device-scoped profile/mode CLI, WITH_ENV_VARS)
 
@@ -166,6 +166,9 @@ udevadm control --reload-rules 2>&1 > /dev/null || :
 
 
 %changelog
+* Thu Dec 24 2026 Davide Del Grande <delgrande.davide@gmail.com> - 0.6.2.ddg.10-1
+- Daemon: fix a deadlock when a device is unplugged
+
 * Sun Dec 13 2026 Davide Del Grande <delgrande.davide@gmail.com> - 0.6.2.ddg.9-1
 - Update to the latest upstream ckb-next master
 - GUI: load animations from the executable directory only in build directories

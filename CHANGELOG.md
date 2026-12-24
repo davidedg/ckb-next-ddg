@@ -1,5 +1,18 @@
 # Change Log
 
+## [v0.6.2.ddg.10](https://github.com/davidedg/ckb-next-ddg/tree/v0.6.2.ddg.10) (2026-12-24)
+[Full Changelog](https://github.com/davidedg/ckb-next-ddg/compare/v0.6.2.ddg.9...v0.6.2.ddg.10)
+
+Release of the fork [davidedg/ckb-next-ddg](https://github.com/davidedg/ckb-next-ddg), based on ckb-next v0.6.2.
+
+Bug fixes:
+- Daemon: fix a deadlock when a device is unplugged while the daemon is sending data to it. The daemon could stop detecting devices until it was restarted, and hang when stopped.
+
+Packaging:
+- Signed pacman repository for Arch Linux and derivatives such as CachyOS: <https://davidedg.github.io/ckb-next-ddg/>.
+
+The on-board profile editor of the K95 RGB Platinum is unchanged: it remains experimental and off unless the daemon is started with `--enable-experimental`. Compatibility remains limited to the qualified firmware and the exercised scenes described in the README.
+
 ## [v0.6.2.ddg.9](https://github.com/davidedg/ckb-next-ddg/tree/v0.6.2.ddg.9) (2026-12-13)
 [Full Changelog](https://github.com/davidedg/ckb-next-ddg/compare/v0.6.2.ddg.8...v0.6.2.ddg.9)
 
