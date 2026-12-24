@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="Signed pacman repository of ckb-next-ddg, the driver for Corsair keyboards and mice, for Arch Linux and CachyOS.">
-<title>ckb-next-ddg for Arch Linux and CachyOS</title>
+<title>ckb-next-ddg for Arch Linux</title>
 <style>
 :root {
   --plate: #d5dade; --sheet: #e6e9ec; --ink: #1b242d; --quiet: #4a5763; --line: #aeb7bf; --link: #17479e;
-  --deck: #2a2f35; --cap: #15181b; --legend: #7f8a94;
+  --deck: #2a2f35; --cap: #15181b;
   --sans: "DIN Alternate", Bahnschrift, "Noto Sans", "Segoe UI", system-ui, sans-serif;
 }
 @media (prefers-color-scheme: dark) {
@@ -28,14 +28,14 @@ header { padding-top: clamp(1.5rem, 4vw, 3rem); }
 #board { display: block; width: 100%; height: auto; aspect-ratio: 1240 / 400; }
 #board .deck { fill: var(--deck); }
 #board rect.key { fill: var(--led, var(--cap)); cursor: pointer; }
-#board text { fill: var(--on, var(--legend)); font: 600 12.5px var(--sans); text-anchor: middle; pointer-events: none; }
+#board text { fill: #0a0d10; font: 700 24px var(--sans); text-anchor: middle; pointer-events: none; }
 #board .wheel { fill: #59636d; }
 h1 { margin: 1.5rem 0 0; font-size: clamp(2rem, 6vw, 3.75rem); line-height: 1.05; font-weight: 700; letter-spacing: -.02em; text-wrap: balance; }
 .lede { max-width: 38em; margin: 1rem 0 0; font-size: 1.25rem; line-height: 1.5; color: var(--quiet); }
 .lede strong { color: var(--ink); }
 
-section { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 1rem 3rem; margin-top: 4rem; }
-h2 { margin: 0; font-size: 1.5rem; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
+section { margin-top: 4rem; }
+h2 { margin: 0 0 1.5rem; font-size: 1.5rem; line-height: 1.25; letter-spacing: -.01em; text-wrap: balance; }
 section > div > :first-child { margin-top: 0; }
 p { max-width: 42em; }
 ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
@@ -59,7 +59,7 @@ code { font: .9em ui-monospace, "Hack", "Noto Sans Mono", Menlo, Consolas, monos
 .warn { padding: 1rem 1.2rem; border: 2px solid var(--ink); border-radius: 4px; }
 footer { margin-block: 5rem 3rem; padding-top: 1.5rem; border-top: 1px solid var(--line); color: var(--quiet); font-size: .9375rem; }
 @media (max-width: 52rem) {
-  section { grid-template-columns: minmax(0, 1fr); margin-top: 3rem; }
+  section { margin-top: 3rem; }
   ol > li { padding-left: 0; } ol > li::before { position: static; display: block; margin-bottom: .6rem; }
   .cmd { flex-direction: column-reverse; align-items: stretch; } .cmd button { align-self: end; }
   #board { width: calc(100% + 1.25rem); aspect-ratio: 870 / 400; border-radius: 6px 0 0 6px; }
@@ -69,9 +69,9 @@ footer { margin-block: 5rem 3rem; padding-top: 1.5rem; border-top: 1px solid var
 <body>
 <header>
   <svg id="board" viewBox="0 0 1240 400" preserveAspectRatio="xMinYMid slice" role="img" aria-label="A Corsair K95 keyboard with the keys that spell ckb-next lit"></svg>
-  <h1>ckb-next-ddg for Arch&nbsp;Linux and CachyOS</h1>
-  <p class="lede">The driver for Corsair keyboards and mice, as a signed pacman package that updates with the rest of your system.
-    The current version is <strong>@VERSION@</strong>, for x86_64.</p>
+  <h1>ckb-next-ddg for Arch Linux</h1>
+  <p class="lede">Driver for Corsair keyboards and mice, DDG's fork.<br>
+    Latest version: <strong>@VERSION@</strong>, for x86_64.</p>
 </header>
 <main>
   <section>
@@ -86,7 +86,7 @@ sudo pacman-key --lsign-key @KEY@</pre></div>
       </li>
       <li>
         <h3>Add the repository</h3>
-        <p>The settings go in a file of their own, and one line at the end of <code>/etc/pacman.conf</code> loads it. Run this once.</p>
+        <p>Run this once:</p>
         <div class="cmd"><pre id="repo">printf '%s\n' '[ckb-next-ddg]' 'SigLevel = Required' \
   'Server = @URL@/$arch' \
   | sudo tee /etc/pacman.d/ckb-next-ddg.conf
@@ -102,13 +102,13 @@ sudo systemctl enable --now ckb-next-daemon</pre></div>
     </ol>
   </section>
   <section>
-    <h2>Edit the on-board profiles of a K95 RGB Platinum</h2>
+    <h2>Activate experimental support for K95 RGB Platinum</h2>
     <div>
-      <p>The profiles stored in the keyboard can be read and saved from ckb-next. This is experimental and off by default.</p>
       <p class="warn"><strong>Saving writes to the flash memory of the keyboard.</strong> It has been tested only on the K95 RGB
         Platinum with firmware 3.29 and bootloader 3.03; on any other firmware the profiles stay untouched. An interrupted
         save can leave a slot incomplete until you write it again. There is no warranty.</p>
-      <p>To turn it on:</p>
+      <p>This fork supports editing the keyboard's 3 hardware profiles.</p>
+      <p>This is experimental and off by default, to turn it on:</p>
       <div class="cmd"><pre id="experimental">sudo mkdir -p /etc/systemd/system/ckb-next-daemon.service.d
 printf '%s\n' '[Service]' 'ExecStart=' \
   'ExecStart=/usr/bin/ckb-next-daemon --enable-experimental' \
@@ -120,10 +120,10 @@ sudo systemctl restart ckb-next-daemon</pre></div>
     </div>
   </section>
   <section>
-    <h2>Remove</h2>
+    <h2>Uninstall</h2>
     <div>
-      <p>This removes the package, the repository and the key. Your ckb-next settings stay in your home directory.
-        If you turned on the on-board profiles, delete <code>experimental.conf</code> as well.</p>
+      <p>Your ckb-next settings stay in your home directory. If you turned on the on-board profiles, delete
+        <code>experimental.conf</code> as well.</p>
       <div class="cmd"><pre id="remove">sudo systemctl disable --now ckb-next-daemon
 sudo pacman -Rs ckb-next-ddg
 sudo sed -i '\|^Include = /etc/pacman.d/ckb-next-ddg.conf$|d' /etc/pacman.conf
@@ -154,16 +154,17 @@ sudo pacman-key --delete @KEY@</pre></div>
     pre.after(b);
   }
 
-  // The keyboard. Each row: y, then runs of "x: keys"; a key is code[*width][=legend], in units of one key.
+  // The keyboard. Each row: y, then runs of "x: keys"; a key is code[*width], in units of one key.
   const rows = [
-    [0, '0:_G1=G1 1.5:Escape=Esc 3.5:F1 F2 F3 F4 8:F5 F6 F7 F8 12.5:F9 F10 F11 F12 16.75:PrintScreen=Prt ScrollLock=Scr Pause'],
-    [1.25, '0:_G2=G2 1.5:Backquote=` Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus=- Equal== Backspace*2=Back 16.75:Insert=Ins Home PageUp=PgUp 20:NumLock=Num NumpadDivide=/ NumpadMultiply=* NumpadSubtract=-'],
-    [2.25, '0:_G3=G3 1.5:Tab*1.5 KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft=[ BracketRight=] Backslash*1.5=\\ 16.75:Delete=Del End PageDown=PgDn 20:Numpad7 Numpad8 Numpad9'],
-    [3.25, '0:_G4=G4 1.5:CapsLock*1.75=Caps KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon=; Quote=\' Enter*2.25 20:Numpad4 Numpad5 Numpad6'],
-    [4.25, '0:_G5=G5 1.5:ShiftLeft*2.25=Shift KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma=, Period=. Slash=/ ShiftRight*2.75=Shift 17.75:ArrowUp=↑ 20:Numpad1 Numpad2 Numpad3'],
-    [5.25, '0:_G6=G6 1.5:ControlLeft*1.5=Ctrl MetaLeft AltLeft*1.25=Alt Space*6.5= AltRight*1.25=Alt MetaRight ContextMenu=Menu ControlRight*1.5=Ctrl 16.75:ArrowLeft=← ArrowDown=↓ ArrowRight=→ 20:Numpad0*2 NumpadDecimal=.'],
+    [0, '1.5:Escape 3.5:F1 F2 F3 F4 8:F5 F6 F7 F8 12.5:F9 F10 F11 F12 16.75:PrintScreen ScrollLock Pause'],
+    [1.25, '1.5:Backquote Digit1 Digit2 Digit3 Digit4 Digit5 Digit6 Digit7 Digit8 Digit9 Digit0 Minus Equal Backspace*2 16.75:Insert Home PageUp 20:NumLock NumpadDivide NumpadMultiply NumpadSubtract'],
+    [2.25, '1.5:Tab*1.5 KeyQ KeyW KeyE KeyR KeyT KeyY KeyU KeyI KeyO KeyP BracketLeft BracketRight Backslash*1.5 16.75:Delete End PageDown 20:Numpad7 Numpad8 Numpad9'],
+    [3.25, '1.5:CapsLock*1.75 KeyA KeyS KeyD KeyF KeyG KeyH KeyJ KeyK KeyL Semicolon Quote Enter*2.25 20:Numpad4 Numpad5 Numpad6'],
+    [4.25, '1.5:ShiftLeft*2.25 KeyZ KeyX KeyC KeyV KeyB KeyN KeyM Comma Period Slash ShiftRight*2.75 17.75:ArrowUp 20:Numpad1 Numpad2 Numpad3'],
+    [5.25, '1.5:ControlLeft*1.5 MetaLeft AltLeft*1.25 Space*6.5 AltRight*1.25 MetaRight ContextMenu ControlRight*1.5 16.75:ArrowLeft ArrowDown ArrowRight 20:Numpad0*2 NumpadDecimal'],
   ];
-  const lit = new Set(['KeyC', 'KeyK', 'KeyB', 'Minus', 'KeyN', 'KeyE', 'KeyX', 'KeyT']);
+  // Only the keys of the name have a legend, and stay lit
+  const name = { KeyC: 'C', KeyK: 'K', KeyB: 'B', Minus: '-', KeyN: 'N', KeyE: 'E', KeyX: 'X', KeyT: 'T' };
   const U = 50, X = 20, Y = 66, board = document.getElementById('board');
   const el = (name, attrs, text) => {
     const e = document.createElementNS('http://www.w3.org/2000/svg', name);
@@ -176,32 +177,33 @@ sudo pacman-key --delete @KEY@</pre></div>
   el('rect', { class: 'wheel', x: 1070, y: 34, width: 146, height: 24, rx: 5 });
   for (let i = 0; i < 17; i++) el('rect', { x: 1078 + i * 8, y: 36, width: 2, height: 20, fill: '#2a2f35' });
   const keys = [], byCode = {};
-  const add = (code, x, y, w, h, label) => {
+  const add = (code, x, y, w, h) => {
     const r = el('rect', { class: 'key', x: X + x * U + 3, y: Y + y * U + 3, width: w * U - 6, height: h * U - 6, rx: 5 });
     const cx = X + (x + w / 2) * U, cy = Y + (y + h / 2) * U;
-    const t = el('text', { x: cx, y: cy + 5 }, label);
-    const k = { r, t, x: cx, y: cy, home: lit.has(code) };
+    if (name[code]) el('text', { x: cx, y: cy + 8.5 }, name[code]);
+    const k = { r, x: cx, y: cy, home: code in name };
     r.addEventListener('pointerdown', () => ripple(k));
     keys.push(k); byCode[code] = k;
   };
   for (const [y, runs] of rows) {
     let x = 0;
     for (const part of runs.split(' ')) {
-      const m = part.match(/^(?:([\d.]+):)?([A-Za-z_]+\d*)(?:\*([\d.]+))?(?:=(.*))?$/);
+      const m = part.match(/^(?:([\d.]+):)?([A-Za-z_]+\d*)(?:\*([\d.]+))?$/);
       if (m[1]) x = +m[1];
-      const w = +(m[3] || 1), code = m[2];
-      add(code, x, y, w, 1, m[4] ?? (code.startsWith('Meta') ? '' : code.replace(/^(Key|Digit|Numpad)/, '')));
+      const w = +(m[3] || 1);
+      add(m[2], x, y, w, 1);
       x += w;
     }
   }
-  add('NumpadAdd', 23, 2.25, 1, 2, '+'); add('NumpadEnter', 23, 4.25, 1, 2, 'Ent');
+  // The G keys come in pairs, from the top of Esc to the bottom of Ctrl
+  [0, 1, 2.125, 3.125, 4.25, 5.25].forEach((y, i) => add('_G' + (i + 1), 0, y, 1, 1));
+  add('NumpadAdd', 23, 2.25, 1, 2); add('NumpadEnter', 23, 4.25, 1, 2);
 
   // Lighting: hue follows the position; at rest only the keys of the name are on
   const hue = x => 190 + x / 1240 * 150;
   const paint = (k, level) => {
     const c = level > .02 ? `hsl(${hue(k.x)} 95% 66% / ${Math.min(1, level)})` : null;
     c ? k.r.style.setProperty('--led', c) : k.r.style.removeProperty('--led');
-    c ? k.t.style.setProperty('--on', level > .45 ? '#0a0d10' : '#fff') : k.t.style.removeProperty('--on');
   };
   const still = matchMedia('(prefers-reduced-motion: reduce)');
   let waves = [], running = false;
