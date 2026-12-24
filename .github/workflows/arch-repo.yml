@@ -1,0 +1,184 @@
+# Signed pacman repository for Arch Linux and derivatives, on GitHub Pages.
+#
+# Every 8 hours, and when a release is tagged, the check job compares the published repository with the
+# latest v*.ddg.* tag and loads the published binaries on an up to date Arch. It rebuilds only for a new
+# release, or when a library update broke the binaries (same release, pkgrel + 1).
+#
+# Jobs: check -> build (unsigned) -> sign (the only one with the key) -> test (clean container) -> deploy -> verify.
+# Setup, release and rebuild procedures: packaging/arch-repo/README.md
+name: arch-repo
+
+on:
+  schedule:
+    - cron: '41 */8 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Rebuild even if the published package is fine
+        type: boolean
+        default: false
+      dry_run:
+        description: Build, sign and test, but do not publish
+        type: boolean
+        default: false
+  push:
+    tags: ['v*.ddg.*']
+
+permissions:
+  contents: read
+
+env:
+  SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+  GPG_KEY_ID: ${{ vars.GPG_KEY_ID }}
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # A tag only starts a run on master: the environments that sign and publish accept no other ref.
+  release:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+    steps:
+      - name: Start the run on master
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run arch-repo.yml --repo "$GITHUB_REPOSITORY" --ref master
+
+  check:
+    if: github.event_name != 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    concurrency:
+      group: arch-repo-check
+    container: archlinux:base-devel
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      tag: ${{ steps.check.outputs.tag }}
+      commit: ${{ steps.check.outputs.commit }}
+      pkgrel: ${{ steps.check.outputs.pkgrel }}
+    steps:
+      - name: Install git
+        run: pacman -Syu --noconfirm --noprogressbar git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Is there something to publish?
+        id: check
+        env:
+          FORCE: ${{ inputs.force }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          packaging/arch-repo/check.sh
+
+  build:
+    needs: check
+    if: needs.check.outputs.build == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    container: archlinux:base-devel
+    steps:
+      - name: Install git
+        run: pacman -Syu --noconfirm --noprogressbar git
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Build (unsigned)
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          COMMIT: ${{ needs.check.outputs.commit }}
+          PKGREL: ${{ needs.check.outputs.pkgrel }}
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          packaging/arch-repo/build.sh "$TAG" "$COMMIT" "$PKGREL" /tmp/out
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: package-unsigned
+          path: /tmp/out/*.pkg.tar.zst
+          if-no-files-found: error
+          retention-days: 7
+
+  sign:
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # Holds GPG_PRIVATE_KEY; usable from master only
+    environment:
+      name: signing
+      deployment: false
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: package-unsigned
+          path: /tmp/in
+      - name: Sign
+        env:
+          GPG_PRIVATE_KEY: ${{ secrets.GPG_PRIVATE_KEY }}
+          COMMIT: ${{ needs.check.outputs.commit }}
+        run: packaging/arch-repo/sign.sh /tmp/in/*.pkg.tar.zst /tmp/site "$SITE_URL" "$COMMIT"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: /tmp/site
+          retention-days: 7
+
+  test:
+    needs: [check, sign]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    container: archlinux:base-devel
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: github-pages
+          path: /tmp/pages
+      - name: Install the signed package in a clean system
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          PKGREL: ${{ needs.check.outputs.pkgrel }}
+        run: |
+          mkdir -p /srv/repo
+          tar -xf /tmp/pages/artifact.tar -C /srv/repo
+          packaging/arch-repo/verify.sh --refusal file:///srv/repo /srv/repo/ckb-next-ddg.asc "$GPG_KEY_ID" "${TAG#v}-$PKGREL"
+
+  deploy:
+    needs: test
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  verify:
+    needs: [check, deploy]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Wait until the new package is served
+        env:
+          TAG: ${{ needs.check.outputs.tag }}
+          PKGREL: ${{ needs.check.outputs.pkgrel }}
+        run: |
+          for _ in $(seq 1 30); do
+            live=$(curl -fsS "$SITE_URL/published.json" | jq -r '.version + "-" + .pkgrel' || true)
+            if [ "$live" = "${TAG#v}-$PKGREL" ]; then
+              curl -fsSI "$SITE_URL/x86_64/ckb-next-ddg.db.sig" >/dev/null
+              curl -fsSI "$SITE_URL/x86_64/ckb-next-ddg-$live-x86_64.pkg.tar.zst.sig" >/dev/null
+              echo "live: $live"; exit 0
+            fi
+            echo "served: ${live:-nothing}, waiting for ${TAG#v}-$PKGREL"
+            sleep 30
+          done
+          echo "::error::the site still does not serve ${TAG#v}-$PKGREL"; exit 1
